@@ -13,6 +13,7 @@ public class PlayerMovement : MonoBehaviour
     public KeyCode lowerKey = KeyCode.E;
     [Tooltip("Reference to the glass manager.")]
     public GlassCarryManager glassManager;
+
     [Header("Input")]
     public InputScheme inputScheme = InputScheme.WASD;
 
@@ -20,6 +21,14 @@ public class PlayerMovement : MonoBehaviour
     public float speed = 5f;
     public float runSpeed = 9f;
     public KeyCode runningKey = KeyCode.LeftShift;
+
+    [Header("Jumping")]
+    public KeyCode jumpKey = KeyCode.Space;
+    public float jumpForce = 5f;
+    [Tooltip("How far down to check for the ground.")]
+    public float groundCheckDistance = 0.2f;
+    [Tooltip("Which layers count as ground. Set this to exclude the players and the glass.")]
+    public LayerMask groundLayers = ~0; // Defaults to 'Everything'
 
     [Header("Running")]
     public bool canRun = true;
@@ -29,6 +38,7 @@ public class PlayerMovement : MonoBehaviour
 
     private Rigidbody rb;
     private Vector2 inputVector;
+    private bool jumpRequested = false;
 
     void Awake()
     {
@@ -60,7 +70,7 @@ public class PlayerMovement : MonoBehaviour
         inputVector = new Vector2(h, v);
         if (inputVector.sqrMagnitude > 1f) inputVector.Normalize();
 
-        // --- ADD THIS: Raise/lower glass input ---
+        // --- Raise/lower glass input ---
         if (glassManager != null)
         {
             float raiseInput = 0f;
@@ -71,6 +81,12 @@ public class PlayerMovement : MonoBehaviour
                 glassManager.SetRaiseInputA(raiseInput);
             else
                 glassManager.SetRaiseInputB(raiseInput);
+        }
+
+        // --- Jump Input ---
+        if (Input.GetKeyDown(jumpKey))
+        {
+            jumpRequested = true;
         }
     }
 
@@ -91,6 +107,19 @@ public class PlayerMovement : MonoBehaviour
             Vector3 lookDir = new Vector3(inputVector.x, 0f, inputVector.y);
             Quaternion targetRot = Quaternion.LookRotation(lookDir);
             rb.MoveRotation(Quaternion.RotateTowards(rb.rotation, targetRot, 720f * Time.fixedDeltaTime));
+        }
+
+        // --- Jump Execution ---
+        if (jumpRequested)
+        {
+            // Raycast down to check if we are on the ground
+            if (Physics.Raycast(transform.position, Vector3.down, groundCheckDistance, groundLayers, QueryTriggerInteraction.Ignore))
+            {
+                // Apply upward velocity
+                rb.linearVelocity = new Vector3(rb.linearVelocity.x, jumpForce, rb.linearVelocity.z);
+            }
+            // Reset the request so it doesn't queue up infinitely if pressed in mid-air
+            jumpRequested = false;
         }
     }
 }
