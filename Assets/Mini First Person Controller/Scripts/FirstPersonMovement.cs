@@ -7,12 +7,8 @@ public enum InputScheme { WASD, ArrowKeys }
 public class PlayerMovement : MonoBehaviour
 {
     [Header("Glass Height Input")]
-    [Tooltip("Key to raise the glass.")]
     public KeyCode raiseKey = KeyCode.Q;
-    [Tooltip("Key to lower the glass.")]
     public KeyCode lowerKey = KeyCode.E;
-    [Tooltip("Reference to the glass manager.")]
-    public GlassCarryManager glassManager;
 
     [Header("Input")]
     public InputScheme inputScheme = InputScheme.WASD;
@@ -25,10 +21,8 @@ public class PlayerMovement : MonoBehaviour
     [Header("Jumping")]
     public KeyCode jumpKey = KeyCode.Space;
     public float jumpForce = 5f;
-    [Tooltip("How far down to check for the ground.")]
     public float groundCheckDistance = 0.2f;
-    [Tooltip("Which layers count as ground. Set this to exclude the players and the glass.")]
-    public LayerMask groundLayers = ~0; // Defaults to 'Everything'
+    public LayerMask groundLayers = ~0;
 
     [Header("Running")]
     public bool canRun = true;
@@ -47,9 +41,7 @@ public class PlayerMovement : MonoBehaviour
 
     void Update()
     {
-        // --- Existing movement input ---
         float h = 0f, v = 0f;
-
         if (inputScheme == InputScheme.WASD)
         {
             if (Input.GetKey(KeyCode.A)) h -= 1f;
@@ -70,20 +62,20 @@ public class PlayerMovement : MonoBehaviour
         inputVector = new Vector2(h, v);
         if (inputVector.sqrMagnitude > 1f) inputVector.Normalize();
 
-        // --- Raise/lower glass input ---
-        if (glassManager != null)
+        // --- USE STATIC INSTANCE ---
+        // If GlassCarryManager.Instance exists in this scene, send inputs to it
+        if (GlassCarryManager.Instance != null)
         {
             float raiseInput = 0f;
             if (Input.GetKey(raiseKey)) raiseInput += 1f;
             if (Input.GetKey(lowerKey)) raiseInput -= 1f;
 
             if (inputScheme == InputScheme.WASD)
-                glassManager.SetRaiseInputA(raiseInput);
+                GlassCarryManager.Instance.SetRaiseInputA(raiseInput);
             else
-                glassManager.SetRaiseInputB(raiseInput);
+                GlassCarryManager.Instance.SetRaiseInputB(raiseInput);
         }
 
-        // --- Jump Input ---
         if (Input.GetKeyDown(jumpKey))
         {
             jumpRequested = true;
@@ -101,7 +93,6 @@ public class PlayerMovement : MonoBehaviour
             rb.linearVelocity.y,
             inputVector.y * targetSpeed);
 
-        // Face movement direction
         if (inputVector.sqrMagnitude > 0.01f)
         {
             Vector3 lookDir = new Vector3(inputVector.x, 0f, inputVector.y);
@@ -109,16 +100,12 @@ public class PlayerMovement : MonoBehaviour
             rb.MoveRotation(Quaternion.RotateTowards(rb.rotation, targetRot, 720f * Time.fixedDeltaTime));
         }
 
-        // --- Jump Execution ---
         if (jumpRequested)
         {
-            // Raycast down to check if we are on the ground
             if (Physics.Raycast(transform.position, Vector3.down, groundCheckDistance, groundLayers, QueryTriggerInteraction.Ignore))
             {
-                // Apply upward velocity
                 rb.linearVelocity = new Vector3(rb.linearVelocity.x, jumpForce, rb.linearVelocity.z);
             }
-            // Reset the request so it doesn't queue up infinitely if pressed in mid-air
             jumpRequested = false;
         }
     }

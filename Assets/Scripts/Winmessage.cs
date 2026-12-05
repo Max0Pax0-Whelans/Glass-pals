@@ -34,12 +34,12 @@ public class WinTrigger : MonoBehaviour
     public Button restartButton;
     public Button mainMenuButton;
 
-    [Header("Next Level")]
-    [Tooltip("Scene name to load when Next Level is clicked. Leave empty to hide the button.")]
-    public string nextLevelSceneName = "";
+    [Header("Scene Settings")]
+    [Tooltip("Build index of the next scene. Set to -1 to hide the button. (Check File > Build Profiles for the index number).")]
+    public int nextLevelSceneIndex = -1;
 
-    [Tooltip("Scene name of the main menu. Leave empty to hide the button.")]
-    public string mainMenuSceneName = "TitleScreen";
+    [Tooltip("Build index of the main menu. Set to -1 to hide the button.")]
+    public int mainMenuSceneIndex = 0;
 
     [Header("Effects (Optional)")]
     public AudioClip winSound;
@@ -74,22 +74,43 @@ public class WinTrigger : MonoBehaviour
         // Wire up buttons
         if (nextLevelButton != null)
         {
-            if (string.IsNullOrEmpty(nextLevelSceneName))
+            if (nextLevelSceneIndex < 0)
+            {
                 nextLevelButton.gameObject.SetActive(false);
+            }
             else
-                nextLevelButton.onClick.AddListener(() => SceneManager.LoadScene(nextLevelSceneName));
+            {
+                nextLevelButton.onClick.AddListener(() =>
+                {
+                    Time.timeScale = 1f; // Unpause before loading
+                    SceneManager.LoadScene(nextLevelSceneIndex);
+                });
+            }
         }
 
         if (restartButton != null)
+        {
             restartButton.onClick.AddListener(() =>
-                SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex));
+            {
+                Time.timeScale = 1f; // Unpause before loading
+                SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+            });
+        }
 
         if (mainMenuButton != null)
         {
-            if (string.IsNullOrEmpty(mainMenuSceneName))
+            if (mainMenuSceneIndex < 0)
+            {
                 mainMenuButton.gameObject.SetActive(false);
+            }
             else
-                mainMenuButton.onClick.AddListener(() => SceneManager.LoadScene(mainMenuSceneName));
+            {
+                mainMenuButton.onClick.AddListener(() =>
+                {
+                    Time.timeScale = 1f; // Unpause before loading
+                    SceneManager.LoadScene(mainMenuSceneIndex);
+                });
+            }
         }
     }
 
