@@ -4938,7 +4938,7 @@ Transform:
   m_GameObject: {fileID: 729550501}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
-  m_LocalPosition: {x: 10.8, y: 2.96, z: 194.22}
+  m_LocalPosition: {x: 10.8, y: 2.96, z: 24.9}
   m_LocalScale: {x: 43.862392, y: 0.18664, z: 13.225693}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -13641,6 +13641,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Player1
       objectReference: {fileID: 0}
+    - target: {fileID: 8122140285041245075, guid: fa243ebad901b334bafaf705309d31f3, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: ff4a9ac684be1bf44986e0525f45f4ff, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -13654,6 +13658,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 438151517425561461, guid: 369ecbfe9a20ab14fa2067b43d60ff5b, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 1e9416eacd2856c4b93684f46d626598, type: 2}
     - target: {fileID: 673072854280683372, guid: 369ecbfe9a20ab14fa2067b43d60ff5b, type: 3}
       propertyPath: isGrounded
       value: 1
